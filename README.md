@@ -14,8 +14,9 @@ The plugin highlights weaselwords in red and passive sentences in blue. Example:
 ### Supported Languages
 - English
 - German
-- French
-- Spanish
+- French (basic)
+- Spanish (basic)
+- Dutch (basic)
 
 ## Installation
 
