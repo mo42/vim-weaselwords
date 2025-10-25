@@ -1,4 +1,7 @@
+ am 
+ are 
  big
+ is 
  last 
  low 
  many
@@ -8,6 +11,8 @@
  upon
  vast
  very
+ was 
+ were 
 24/7
 a bit
 a lot
@@ -172,6 +177,8 @@ prioritise
 prioritize
 prioritize
 problematic
+productionize
+productionizing
 pure
 quick
 quite
