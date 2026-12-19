@@ -1,0 +1,32 @@
+# E-Prime: English without the verb "to be".
+# https://en.wikipedia.org/wiki/E-Prime
+#
+# Entries match whole words only. Contractions with 's also stand for "has"
+# ("it's got"); those are highlighted as well.
+be
+being
+been
+am
+is
+are
+was
+were
+isn't
+aren't
+wasn't
+weren't
+ain't
+I'm
+you're
+we're
+they're
+he's
+she's
+it's
+that's
+there's
+here's
+what's
+who's
+where's
+how's

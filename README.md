@@ -11,14 +11,16 @@ passive voice (blue).
 - Works offline. Your text never leaves the editor.
 - Follows `'spelllang'`, so it fits into an existing spell checking setup.
 - Passive voice detection (experimental) for English and German.
+- Optional [E-Prime](https://en.wikipedia.org/wiki/E-Prime) mode that
+  highlights every form of *to be* (magenta).
 
-| Language | Weasel words | Passive voice |
-| -------- | :----------: | :-----------: |
-| English  | ✔            | ✔             |
-| German   | ✔            | ✔             |
-| French   | basic        |               |
-| Spanish  | basic        |               |
-| Dutch    | basic        |               |
+| Language | Weasel words | Passive voice | E-Prime |
+| -------- | :----------: | :-----------: | :-----: |
+| English  | ✔            | ✔             | ✔       |
+| German   | ✔            | ✔             |         |
+| French   | basic        |               |         |
+| Spanish  | basic        |               |         |
+| Dutch    | basic        |               |         |
 
 ## Installation
 
@@ -43,10 +45,22 @@ then see `:help weaselwords`.
 | `:WeaselWordsOff` | Remove the highlighting |
 | `:WeaselWordsToggle [lang]` | Toggle the highlighting |
 | `:[range]WeaselWordsRemove [lang]` | Delete weasel words from the text (undo with `u`) |
+| `:WeaselEPrime [lang]` | Also highlight forms of *to be* |
+| `:WeaselEPrimeOff` | Remove only the E-Prime highlighting |
 
 `lang` defaults to `'spelllang'`. Names like `en`, `en_gb` or `de_20` map to
 the closest list, and several languages can be combined: `:WeaselWords en,de`.
 Highlighting belongs to the buffer and follows it into other windows.
+
+### E-Prime
+
+[E-Prime](https://en.wikipedia.org/wiki/E-Prime) is English without the verb
+*to be*: no *is*, *are*, *was*, *been*, *it's*, *I'm*. Avoiding it pushes you
+from vague statements of identity ("the meeting was a disaster") to concrete
+ones ("the meeting ended without a decision"). Use `:WeaselEPrime` as an
+exercise, or set `g:weaselwords_eprime` to include it in `:WeaselWords`.
+Contractions with *'s* can also mean *has* ("it's got"), so they are
+highlighted either way.
 
 For example, map a key to toggle the highlighting:
 
@@ -105,10 +119,14 @@ let g:weaselwords_filetypes = ['markdown', 'text', 'tex', 'mail', 'gitcommit']
 " Weasel words only, no passive voice (default: 1).
 let g:weaselwords_passive = 0
 
+" Make :WeaselWords highlight E-Prime violations as well (default: 0).
+let g:weaselwords_eprime = 1
+
 " Colors. Define them in a ColorScheme autocommand so a colorscheme does not
 " clear them.
 autocmd ColorScheme * highlight WeaselWord gui=undercurl guisp=Red cterm=underline
                   \ | highlight WeaselPassive gui=undercurl guisp=Blue cterm=underline
+                  \ | highlight WeaselEPrime gui=undercurl guisp=Purple cterm=underline
 ```
 
 ### Your own word lists
@@ -121,10 +139,10 @@ the plugin, create `~/.vim/weaselwords/en_us.txt` (Neovim:
 ```text
 # Comments start with '#'.
 leverage
-!is
+!very
 ```
 
-`leverage` is now highlighted. `!is` switches off the bundled entry `is`. A
+`leverage` is now highlighted. `!very` switches off the bundled entry `very`. A
 file for a new language, such as `weaselwords/it_it.txt`, adds that language.
 
 ## Word list format
@@ -133,14 +151,18 @@ file for a new language, such as `weaselwords/it_it.txt`, adds that language.
 
 - Entries ignore case and match at the start of a word, so `detail` also
   matches *detailed*, but `tiny` does not match *destiny*.
-- A **trailing space** makes an entry match whole words only: `is ` matches
-  *is* but not *island*.
+- A **trailing space** makes an entry match whole words only: `even `
+  matches *even* but not *evening*.
 - Entries are literal text, not patterns. Spaces in phrases also match line
   breaks, and `'` also matches `’`.
 
 `weaselwords/passive/<lang>.txt` holds [very magic](https://vimhelp.org/pattern.txt.html#%2F%5Cv)
 Vim patterns: auxiliary verbs, a line `--`, then participles. A passive
 construction is an auxiliary followed by a participle.
+
+`weaselwords/eprime/<lang>.txt` lists the forms of *to be*, in the same
+format as the weasel word lists, except that all entries match whole words
+only.
 
 ## Contributing
 

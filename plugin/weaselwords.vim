@@ -1,4 +1,4 @@
-" weaselwords.vim - highlight weasel words and passive voice
+" weaselwords.vim - highlight weasel words, passive voice and E-Prime
 " Maintainer: mo42
 " License:    MIT (see LICENSE)
 
@@ -14,12 +14,17 @@ command! -nargs=? -bar -complete=customlist,weaselwords#Complete
       \ WeaselWordsToggle call weaselwords#Toggle(<q-args>)
 command! -nargs=? -bar -range=% -complete=customlist,weaselwords#Complete
       \ WeaselWordsRemove call weaselwords#Remove(<line1>, <line2>, <q-args>)
+command! -nargs=? -bar -complete=customlist,weaselwords#CompleteEPrime
+      \ WeaselEPrime call weaselwords#EPrime(<q-args>)
+command! -bar WeaselEPrimeOff call weaselwords#Set('eprime', '')
 
 function! s:DefineHighlights() abort
   highlight default WeaselWord
         \ ctermfg=red ctermbg=white guifg=#282828 guibg=#cc241d
   highlight default WeaselPassive
         \ ctermfg=blue ctermbg=white guifg=#282828 guibg=#458588
+  highlight default WeaselEPrime
+        \ ctermfg=magenta ctermbg=white guifg=#282828 guibg=#b16286
 endfunction
 
 call s:DefineHighlights()

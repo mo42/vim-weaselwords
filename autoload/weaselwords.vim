@@ -1,4 +1,4 @@
-" weaselwords.vim - highlight weasel words and passive voice
+" weaselwords.vim - highlight weasel words, passive voice and E-Prime
 " Maintainer: mo42
 " License:    MIT (see LICENSE)
 
@@ -12,11 +12,11 @@ set cpoptions&vim
 " ---------------------------------------------------------------------------
 
 function! s:Dir(kind) abort
-  return a:kind ==# 'passive' ? 'weaselwords/passive/' : 'weaselwords/'
+  return a:kind ==# 'words' ? 'weaselwords/' : 'weaselwords/' . a:kind . '/'
 endfunction
 
-" All languages for which a list of a:kind ('words' or 'passive') exists
-" anywhere in 'runtimepath'.
+" All languages with a list of a:kind ('words', 'passive' or 'eprime')
+" somewhere in 'runtimepath'.
 function! weaselwords#Languages(kind) abort
   let l:files = globpath(&runtimepath, s:Dir(a:kind) . '*.txt', 0, 1)
   return uniq(sort(map(l:files, 'fnamemodify(v:val, ":t:r")')))
@@ -105,16 +105,17 @@ function! s:ByLengthDesc(a, b) abort
   return strlen(a:b) - strlen(a:a)
 endfunction
 
-" One pattern per entry of the weasel word lists for a:langs, longest first.
+" One pattern per entry of the a:kind ('words' or 'eprime') lists for
+" a:langs, longest first.
 " Lines starting with '!' remove an entry, so a personal list can switch off
 " words of the bundled one.
 "
 " Separate patterns are several times faster to match than a single
 " alternation of all entries, and overlapping highlights simply merge.
-function! s:WordPatterns(langs, whole_word) abort
+function! s:WordPatterns(kind, langs, whole_word) abort
   let l:entries = {}
   let l:excluded = {}
-  for l:list in s:ReadLists('words', a:langs)
+  for l:list in s:ReadLists(a:kind, a:langs)
     for l:line in l:list
       if l:line =~# '^!'
         let l:excluded[tolower(s:Strip(l:line[1:]))] = 1
@@ -162,7 +163,7 @@ endfunction
 " Per-buffer state, applied to windows as match highlights
 " ---------------------------------------------------------------------------
 "
-" b:weaselwords          {'words': [langs], 'passive': [langs]}
+" b:weaselwords          {'words': [..], 'passive': [..], 'eprime': [..]}
 " b:weaselwords_patterns [[highlight group, pattern], ...] for the buffer
 " w:weaselwords_ids      match ids added to the window
 " w:weaselwords_applied  the patterns those ids belong to
@@ -170,11 +171,15 @@ endfunction
 " Matches belong to windows, not buffers, so they are synced whenever a
 " buffer is shown in a window (see plugin/weaselwords.vim).
 
+function! s:Empty() abort
+  return {'words': [], 'passive': [], 'eprime': []}
+endfunction
+
 function! s:Build() abort
-  let l:state = get(b:, 'weaselwords', {'words': [], 'passive': []})
+  let l:state = get(b:, 'weaselwords', s:Empty())
   let l:patterns = []
   if !empty(l:state.words)
-    for l:pat in s:WordPatterns(l:state.words, 0)
+    for l:pat in s:WordPatterns('words', l:state.words, 0)
       call add(l:patterns, ['WeaselWord', l:pat])
     endfor
   endif
@@ -184,6 +189,10 @@ function! s:Build() abort
       call add(l:patterns, ['WeaselPassive', l:pat])
     endif
   endif
+  " Added last, so with equal priority it shows on top of a weasel word.
+  for l:pat in s:WordPatterns('eprime', get(l:state, 'eprime', []), 1)
+    call add(l:patterns, ['WeaselEPrime', l:pat])
+  endfor
   if empty(l:patterns)
     unlet! b:weaselwords b:weaselwords_patterns
   else
@@ -240,23 +249,26 @@ endfunction
 " Public API
 " ---------------------------------------------------------------------------
 
-" Highlight weasel words (and passive voice unless g:weaselwords_passive is
-" 0) in the current buffer. a:langs is a comma separated list of languages;
-" empty means 'spelllang'. With a:1 set, do not warn about missing lists.
+" Highlight weasel words, passive voice (unless g:weaselwords_passive is 0)
+" and E-Prime violations (if g:weaselwords_eprime is 1) in the current
+" buffer. a:langs is a comma separated list of languages; empty means
+" 'spelllang'. With a:1 set, do not warn about missing lists.
 function! weaselwords#Enable(langs, ...) abort
   let l:quiet = get(a:000, 0, 0)
   let l:langs = s:LangsOrSpelllang(a:langs)
   let l:words = s:ResolveAll('words', l:langs)
   let l:passive = get(g:, 'weaselwords_passive', 1)
         \ ? s:ResolveAll('passive', l:langs) : []
-  if empty(l:words) && empty(l:passive)
+  let l:eprime = get(g:, 'weaselwords_eprime', 0)
+        \ ? s:ResolveAll('eprime', l:langs) : []
+  if empty(l:words) && empty(l:passive) && empty(l:eprime)
     if !l:quiet
       call s:Warn('no word list for "' . l:langs . '"; available: '
             \ . join(weaselwords#Languages('words'), ', '))
     endif
     return 0
   endif
-  let b:weaselwords = {'words': l:words, 'passive': l:passive}
+  let b:weaselwords = {'words': l:words, 'passive': l:passive, 'eprime': l:eprime}
   call s:Build()
   return 1
 endfunction
@@ -271,18 +283,30 @@ function! weaselwords#Toggle(langs) abort
     call weaselwords#Disable()
     echo 'weaselwords: off'
   elseif weaselwords#Enable(a:langs)
-    echo 'weaselwords: ' . join(b:weaselwords.words, ', ')
+    echo 'weaselwords: ' . join(b:weaselwords.words + b:weaselwords.eprime, ', ')
   endif
 endfunction
 
-" Set one kind of highlight ('words' or 'passive') for the current buffer,
-" leaving the other alone. Empty a:langs switches it off. Used by the v1
-" functions HighlightWeaselWords() and HighlightPassive().
+" Set one kind of highlight ('words', 'passive' or 'eprime') for the current
+" buffer, leaving the others alone. Empty a:langs switches it off. Used by
+" :WeaselEPrime and the v1 functions.
 function! weaselwords#Set(kind, langs) abort
-  let l:state = get(b:, 'weaselwords', {'words': [], 'passive': []})
+  let l:state = get(b:, 'weaselwords', s:Empty())
   let l:state[a:kind] = s:ResolveAll(a:kind, a:langs)
   let b:weaselwords = l:state
   call s:Build()
+endfunction
+
+" Highlight forms of 'to be' (E-Prime) in the current buffer, in addition to
+" whatever else is highlighted. Empty a:langs means 'spelllang'.
+function! weaselwords#EPrime(langs) abort
+  let l:langs = s:LangsOrSpelllang(a:langs)
+  if empty(s:ResolveAll('eprime', l:langs))
+    call s:Warn('no E-Prime list for "' . l:langs . '"; available: '
+          \ . join(weaselwords#Languages('eprime'), ', '))
+    return
+  endif
+  call weaselwords#Set('eprime', l:langs)
 endfunction
 
 " Delete weasel words from lines a:line1 to a:line2. Only whole words are
@@ -297,7 +321,7 @@ function! weaselwords#Remove(line1, line2, langs) abort
     call s:Warn('no word list for "' . s:LangsOrSpelllang(a:langs) . '"')
     return
   endif
-  for l:pat in s:WordPatterns(l:words, 1)
+  for l:pat in s:WordPatterns('words', l:words, 1)
     execute 'keeppatterns' a:line1 . ',' . a:line2 . 's/'
           \ . escape(l:pat . '\[ \t]\*', '/') . '//ge'
   endfor
@@ -305,14 +329,22 @@ endfunction
 
 " Return the patterns used for the current buffer (for debugging and tests).
 function! weaselwords#Patterns() abort
-  return get(b:, 'weaselwords_patterns', [])
+  return deepcopy(get(b:, 'weaselwords_patterns', []))
+endfunction
+
+function! s:Complete(kind, arglead) abort
+  let l:head = matchstr(a:arglead, '^.*,')
+  let l:tail = a:arglead[strlen(l:head) :]
+  let l:langs = filter(weaselwords#Languages(a:kind), 'stridx(v:val, l:tail) == 0')
+  return map(l:langs, 'l:head . v:val')
 endfunction
 
 function! weaselwords#Complete(arglead, cmdline, cursorpos) abort
-  let l:head = matchstr(a:arglead, '^.*,')
-  let l:tail = a:arglead[strlen(l:head) :]
-  let l:langs = filter(weaselwords#Languages('words'), 'stridx(v:val, l:tail) == 0')
-  return map(l:langs, 'l:head . v:val')
+  return s:Complete('words', a:arglead)
+endfunction
+
+function! weaselwords#CompleteEPrime(arglead, cmdline, cursorpos) abort
+  return s:Complete('eprime', a:arglead)
 endfunction
 
 let &cpoptions = s:save_cpo

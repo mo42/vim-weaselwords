@@ -1,4 +1,4 @@
-*weaselwords.txt*  Highlight weasel words and passive voice
+*weaselwords.txt*  Highlight weasel words, passive voice and E-Prime
 
         __        __                  ___        __            _
         \ \      / /__  __ _ ___  ___| \ \      / /__  _ __ __| |___
@@ -28,7 +28,8 @@ Weasel words make a statement vague or evasive without adding meaning:
 with |hl-WeaselWord| and passive voice with |hl-WeaselPassive|, based on word
 lists for several languages: English (en_us), German (de_de), and basic lists
 for French (fr_fr), Spanish (es_es) and Dutch (nl_nl). Passive voice is
-detected for English and German.
+detected for English and German. For English it can also highlight every
+form of "to be" with |hl-WeaselEPrime|, see |weaselwords-eprime|.
 
 Highlighting is set per buffer and follows the buffer into every window that
 shows it.
@@ -67,6 +68,22 @@ Requires Vim 8.0 or Neovim 0.7 or later.
                         result: it removes words, not meaning, and can leave
                         stray punctuation. Use |u| to undo.
 
+                                                        *:WeaselEPrime*
+:WeaselEPrime [{lang}]  Highlight forms of "to be" in the current buffer, in
+                        addition to the other highlighting. {lang} works as
+                        for |:WeaselWords|. See |weaselwords-eprime|.
+
+                                                        *:WeaselEPrimeOff*
+:WeaselEPrimeOff        Remove only the E-Prime highlighting.
+                        |:WeaselWordsOff| removes it with everything else.
+
+                                                        *weaselwords-eprime*
+E-Prime (https://en.wikipedia.org/wiki/E-Prime) is English without the verb
+"to be": no "is", "are", "was", "been", "it's", "I'm". Avoiding it pushes
+you from vague statements of identity ("the meeting was a disaster") to
+concrete ones ("the meeting ended without a decision"). Contractions with
+"'s" can also mean "has" ("it's got"); they are highlighted either way.
+
 ==============================================================================
 3. Configuration                                *weaselwords-configuration*
 
@@ -80,18 +97,23 @@ g:weaselwords_filetypes         Filetypes for which |:WeaselWords| runs
 g:weaselwords_passive           Set to 0 to highlight weasel words only, not
                                 passive voice. Default: 1.
 
+                                                *g:weaselwords_eprime*
+g:weaselwords_eprime            Set to 1 to make |:WeaselWords| highlight
+                                forms of "to be" as well. Default: 0.
+
                                                 *g:weaselwords_priority*
 g:weaselwords_priority          Priority of the highlights, see |matchadd()|.
                                 The default, -1, keeps 'hlsearch' visible on
                                 top of them.
 
-                                        *hl-WeaselWord* *hl-WeaselPassive*
-The highlight groups WeaselWord and WeaselPassive default to red and blue
-backgrounds. A colorscheme clears highlight groups, so set your own colors in
-a |ColorScheme| autocommand: >
+                      *hl-WeaselWord* *hl-WeaselPassive* *hl-WeaselEPrime*
+The highlight groups WeaselWord, WeaselPassive and WeaselEPrime default to
+red, blue and magenta backgrounds. A colorscheme clears highlight groups, so
+set your own colors in a |ColorScheme| autocommand: >
         autocmd ColorScheme *
-          \   highlight WeaselWord gui=undercurl guisp=Red cterm=underline
-          \ | highlight WeaselPassive gui=undercurl guisp=Blue cterm=underline
+        \   highlight WeaselWord gui=undercurl guisp=Red cterm=underline
+        \ | highlight WeaselPassive gui=undercurl guisp=Blue cterm=underline
+        \ | highlight WeaselEPrime gui=undercurl guisp=Purple cterm=underline
 <
 ==============================================================================
 4. Word lists                                          *weaselwords-lists*
@@ -108,21 +130,26 @@ One entry per line:
 
 - Matching ignores case and starts at the beginning of a word: "detail" also
   matches "detailed", but "tiny" does not match "destiny".
-- A trailing space restricts an entry to whole words: "is " matches "is", but
-  not "island".
+- A trailing space restricts an entry to whole words: "even " matches
+  "even", but not "evening".
 - Entries are literal text, not patterns. Spaces in a phrase also match line
   breaks, and an apostrophe also matches the typographic one (’).
 - Lines starting with "#" are comments.
 - A line "!{entry}" removes {entry}, for instance from the bundled list: >
         # ~/.vim/weaselwords/en_us.txt
         leverage
-        !is
+        !very
 <
 Passive voice: weaselwords/passive/{lang}.txt ~
 
 Auxiliary verbs, one per line, then a line "--", then participles, one per
 line. Each line is a |/\v| (very magic) pattern, such as "ge\k+". A passive
 construction is an auxiliary followed by a participle.
+
+E-Prime: weaselwords/eprime/{lang}.txt ~
+
+Forms of "to be", in the format of the weasel word lists, except that every
+entry matches whole words only.
 
 ==============================================================================
 5. Functions                                        *weaselwords-functions*
@@ -159,6 +186,9 @@ https://github.com/mo42/vim-weaselwords
 8. Changelog                                        *weaselwords-changelog*
 
 v2.0.0
+    * E-Prime: :WeaselEPrime, :WeaselEPrimeOff, g:weaselwords_eprime.
+      The forms of "to be" moved from the English weasel word list to the
+      E-Prime list.
     * Commands :WeaselWords, :WeaselWordsOff, :WeaselWordsToggle and
       :WeaselWordsRemove; language defaults to 'spelllang'.
     * Entries match at word starts only ("tiny" no longer matches

@@ -60,9 +60,9 @@ endfunction
 
 function! Test_trailing_space_means_whole_word() abort
   WeaselWords en_us
-  " ' is ' used to need surrounding spaces; now line ends and punctuation work.
-  call assert_equal(['is', 'is', 'is'], s:Found("is it? It is. This is\nnew"))
-  call assert_equal([], s:Found('island isn'))
+  " 'even ' used to need a space after it; now line ends and punctuation work.
+  call assert_equal(['Even', 'even', 'even'], s:Found("Even so. It is even\nnicer, even."))
+  call assert_equal([], s:Found('evening event'))
 endfunction
 
 function! Test_entries_are_literal() abort
@@ -170,7 +170,7 @@ endfunction
 function! Test_remove() abort
   call setline(1, ['This is a very good idea, basically.', 'Every aspects count.'])
   WeaselWordsRemove en_us
-  call assert_equal(['This a good idea, .', 'Every aspects count.'], getline(1, '$'))
+  call assert_equal(['This is a good idea, .', 'Every aspects count.'], getline(1, '$'))
 endfunction
 
 function! Test_remove_range() abort
@@ -216,4 +216,53 @@ function! Test_bundled_lists_load() abort
     " The pattern must compile.
     call assert_equal(-1, match('', weaselwords#Patterns()[0][1]), l:lang)
   endfor
+endfunction
+
+function! Test_eprime() abort
+  WeaselEPrime en_us
+  call assert_equal(['is', "isn't", 'it’s', 'been', "I'm", 'Was'],
+        \ s:Found("This is it, isn't it? it’s been fine. I'm sure. Was it?", 'WeaselEPrime'))
+  call assert_equal([], s:Found('island this beings bee Isabel', 'WeaselEPrime'))
+endfunction
+
+function! Test_copula_is_eprime_not_weasel() abort
+  WeaselWords en_us
+  call assert_equal([], s:Found('I am sure they are, it is, it was, we were'))
+endfunction
+
+function! Test_eprime_is_independent() abort
+  WeaselWords en_us
+  WeaselEPrime
+  call assert_equal(['WeaselWord', 'WeaselPassive', 'WeaselEPrime'],
+        \ uniq(map(weaselwords#Patterns(), 'v:val[0]')))
+  WeaselEPrimeOff
+  call assert_equal(['WeaselWord', 'WeaselPassive'],
+        \ uniq(map(weaselwords#Patterns(), 'v:val[0]')))
+  WeaselEPrime
+  WeaselWordsOff
+  call assert_equal([], s:WindowIds())
+endfunction
+
+function! Test_eprime_only() abort
+  setlocal spelllang=en
+  WeaselEPrime
+  call assert_equal(['WeaselEPrime'], uniq(map(weaselwords#Patterns(), 'v:val[0]')))
+  call assert_equal(s:Expected(), len(s:WindowIds()))
+  silent WeaselEPrime de_de
+  call assert_equal(['WeaselEPrime'], uniq(map(weaselwords#Patterns(), 'v:val[0]')),
+        \ 'unknown language leaves E-Prime on')
+endfunction
+
+function! Test_eprime_option() abort
+  let g:weaselwords_eprime = 1
+  try
+    WeaselWords en_us
+    call assert_equal(['WeaselWord', 'WeaselPassive', 'WeaselEPrime'],
+          \ uniq(map(weaselwords#Patterns(), 'v:val[0]')))
+    WeaselWords de_de
+    call assert_equal(['WeaselWord', 'WeaselPassive'],
+          \ uniq(map(weaselwords#Patterns(), 'v:val[0]')))
+  finally
+    unlet g:weaselwords_eprime
+  endtry
 endfunction

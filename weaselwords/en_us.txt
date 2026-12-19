@@ -14,10 +14,8 @@ almost
 along the lines of
 already
 also
-am 
 amazingly
 anyway
-are 
 arguably
 as a matter of fact
 as much as
@@ -114,7 +112,6 @@ incredibly
 initial
 interestingly
 into
-is 
 is able
 is often said
 is said
@@ -234,9 +231,7 @@ various
 vast
 very
 virtually
-was 
 weekly basis
-were 
 widespread
 will likely be
 with all due respect
