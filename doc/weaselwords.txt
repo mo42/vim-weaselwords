@@ -1,4 +1,5 @@
-*weaselwords.txt* highlight dubious words in Vim
+*weaselwords.txt*  Highlight weasel words and passive voice
+
         __        __                  ___        __            _
         \ \      / /__  __ _ ___  ___| \ \      / /__  _ __ __| |___
          \ \ /\ / / _ \/ _` / __|/ _ \ |\ \ /\ / / _ \| '__/ _` / __|
@@ -10,111 +11,181 @@
 ==============================================================================
 CONTENTS                                                *weaselwords-contents*
 
-    1. Usage ........................... |WeaselWordsUsage|
-    2. License ......................... |WeaselWordsLicense|
-    3. Bugs ............................ |WeaselWordsBugs|
-    4. Contributing .................... |WeaselWordsContributing|
-    5. Changelog ....................... |WeaselWordsChangelog|
+    1. Introduction ................... |weaselwords-intro|
+    2. Commands ....................... |weaselwords-commands|
+    3. Configuration .................. |weaselwords-configuration|
+    4. Word lists ..................... |weaselwords-lists|
+    5. Functions ...................... |weaselwords-functions|
+    6. License ........................ |weaselwords-license|
+    7. Contributing ................... |weaselwords-contributing|
+    8. Changelog ...................... |weaselwords-changelog|
 
 ==============================================================================
-1. Usage                                                    *WeaselWordsUsage*
+1. Introduction                              *weaselwords* *weaselwords-intro*
 
-This plugin provides highlighting of fuzzy words. You can highlight bad words
-using:
+Weasel words make a statement vague or evasive without adding meaning:
+"basically", "very", "it is widely believed". This plugin highlights them
+with |hl-WeaselWord| and passive voice with |hl-WeaselPassive|, based on word
+lists for several languages: English (en_us), German (de_de), and basic lists
+for French (fr_fr), Spanish (es_es) and Dutch (nl_nl). Passive voice is
+detected for English and German.
 
-VimScript:
-call HighlightWeaselWords(spell_language)
+Highlighting is set per buffer and follows the buffer into every window that
+shows it.
 
-Lua:
-vim.fn['HighlightWeaselWords'](current_spell_language)
-
-Currently, this plugin includes English ('en_us'), German ('de_de'), and some
-French ('fr_fr'), and Spanish ('es_es').
-
-The plugin also can also highlight passive sentences (currently for English):
-
-VimScript:
-call HighlightPassive(spell_language)
-
-Lua:
-vim.fn['HighlightPassive'](current_spell_language)
-
-VimScript snippet for cycling through spell checkers and enabling corresponding weasel
-words:
-
-nnoremap <leader>l :call CycleSpellLanguage()<cr>
-let g:current_spell_language = ''
-function CycleSpellLanguage()
-  let languages = ['', 'en_us', 'de_de']
-  let i = (index(languages, g:current_spell_language) + 1) % len(languages)
-  let g:current_spell_language = languages[i]
-  call HighlightWeaselWords(g:current_spell_language)
-  call HighlightPassive(g:current_spell_language)
-  if empty(g:current_spell_language)
-    set nospell
-    echo 'No spell language'
-  else
-    set spell
-    let &spelllang=g:current_spell_language
-    echo 'Current spell language ' . g:current_spell_language
-  endif
-endfunction
-
-Lua snippet for cycling through spell checkers and enabling corresponding weasel
-words:
-local current_spell_language = "en_us"
-local languages = { "en_us", "de_de", "" }
-local function cycle_spell_language()
-  local index = vim.tbl_contains(languages, current_spell_language) and vim.fn.index(languages, current_spell_language) or 0
-  current_spell_language = languages[(index + 1) % #languages + 1]
-  if current_spell_language == '' then
-    vim.opt.spell = false
-    print('No spell language')
-  else
-    vim.opt.spell = true
-    vim.opt.spelllang = current_spell_language
-    print('Current spell language: ' .. current_spell_language)
-  end
-  vim.fn['HighlightWeaselWords'](current_spell_language)
-  vim.fn['HighlightPassive'](current_spell_language)
-end
-
-vim.keymap.set('n', '<leader>l', cycle_spell_language, { desc = "Cycle through spell languages" })
+Requires Vim 8.0 or Neovim 0.7 or later.
 
 ==============================================================================
-2. License                                                *WeaselWordsLicense*
+2. Commands                                          *weaselwords-commands*
 
-WeaselWords is published under the MIT license.
+                                                        *:WeaselWords*
+:WeaselWords [{lang}]   Highlight weasel words and passive voice in the
+                        current buffer. {lang} is a comma separated list of
+                        languages and defaults to 'spelllang'. A language
+                        without a list of its own maps to the closest one:
+                        "en" and "en_gb" use "en_us", "de_20" uses "de_de".
+                        Languages without any list are ignored. >
+                                :WeaselWords
+                                :WeaselWords en_us,de_de
+<
+                                                        *:WeaselWordsOff*
+:WeaselWordsOff         Remove the highlighting from the current buffer.
+
+                                                        *:WeaselWordsToggle*
+:WeaselWordsToggle [{lang}]
+                        Switch the highlighting off if it is on, otherwise
+                        as |:WeaselWords|. >
+                                nnoremap <leader>w <Cmd>WeaselWordsToggle<CR>
+<
+                                                        *:WeaselWordsRemove*
+:[range]WeaselWordsRemove [{lang}]
+                        Delete weasel words in [range] (default: the whole
+                        buffer), together with the whitespace after them.
+                        Only whole words are deleted, so inflected forms of an
+                        entry stay. Without {lang} the languages currently
+                        highlighted are used, else 'spelllang'. Check the
+                        result: it removes words, not meaning, and can leave
+                        stray punctuation. Use |u| to undo.
 
 ==============================================================================
-3. Bugs                                                      *WeaselWordsBugs*
+3. Configuration                                *weaselwords-configuration*
 
-If you find a bug feel free to post it on the issue tracker:
-http://github.com/mo42/vim-weaselwords/issues/
+                                                *g:weaselwords_filetypes*
+g:weaselwords_filetypes         Filetypes for which |:WeaselWords| runs
+                                automatically, with the language taken from
+                                'spelllang'. Default: []. >
+        let g:weaselwords_filetypes = ['markdown', 'text', 'tex', 'mail']
+<
+                                                *g:weaselwords_passive*
+g:weaselwords_passive           Set to 0 to highlight weasel words only, not
+                                passive voice. Default: 1.
+
+                                                *g:weaselwords_priority*
+g:weaselwords_priority          Priority of the highlights, see |matchadd()|.
+                                The default, -1, keeps 'hlsearch' visible on
+                                top of them.
+
+                                        *hl-WeaselWord* *hl-WeaselPassive*
+The highlight groups WeaselWord and WeaselPassive default to red and blue
+backgrounds. A colorscheme clears highlight groups, so set your own colors in
+a |ColorScheme| autocommand: >
+        autocmd ColorScheme *
+          \   highlight WeaselWord gui=undercurl guisp=Red cterm=underline
+          \ | highlight WeaselPassive gui=undercurl guisp=Blue cterm=underline
+<
+==============================================================================
+4. Word lists                                          *weaselwords-lists*
+
+Lists are searched in every "weaselwords" directory on 'runtimepath', and all
+lists found for a language are merged. Put your own additions in
+~/.vim/weaselwords/{lang}.txt (Neovim: ~/.config/nvim/weaselwords/{lang}.txt)
+so that updating the plugin keeps them. A file for a language the plugin does
+not ship adds that language.
+
+Weasel words: weaselwords/{lang}.txt ~
+
+One entry per line:
+
+- Matching ignores case and starts at the beginning of a word: "detail" also
+  matches "detailed", but "tiny" does not match "destiny".
+- A trailing space restricts an entry to whole words: "is " matches "is", but
+  not "island".
+- Entries are literal text, not patterns. Spaces in a phrase also match line
+  breaks, and an apostrophe also matches the typographic one (’).
+- Lines starting with "#" are comments.
+- A line "!{entry}" removes {entry}, for instance from the bundled list: >
+        # ~/.vim/weaselwords/en_us.txt
+        leverage
+        !is
+<
+Passive voice: weaselwords/passive/{lang}.txt ~
+
+Auxiliary verbs, one per line, then a line "--", then participles, one per
+line. Each line is a |/\v| (very magic) pattern, such as "ge\k+". A passive
+construction is an auxiliary followed by a participle.
 
 ==============================================================================
-4. Contributing                                      *WeaselWordsContributing*
+5. Functions                                        *weaselwords-functions*
 
-Contributions are encouraged!
+These functions of version 1 still work, but the commands are preferred.
 
-GitHub: https://github.com/mo42/weaselwords/
+                                                *HighlightWeaselWords()*
+HighlightWeaselWords({lang})
+                Highlight weasel words for {lang} in the current buffer and
+                remove passive voice highlighting. An empty {lang} removes
+                all highlighting.
+
+                                                *HighlightPassive()*
+HighlightPassive({lang})
+                Highlight passive voice for {lang}. An empty {lang} removes
+                it.
+
+                                                *RemoveWords()*
+RemoveWords({lang})
+                Same as ":%WeaselWordsRemove {lang}".
 
 ==============================================================================
-5. Changelog                                            *WeaselWordsChangelog*
+6. License                                            *weaselwords-license*
 
-v0.0.1
-    * Initial release
-v0.0.2
-    * Switch languages while vim is running
-v1.0.0
-    * Word list and readme refinements
-v1.1.0
-    * Extended word lists and renaming of plugin
-v1.2.0
-    * Passive support for English and extended word lists
-v1.2.1
-    * Refined passive support and words lists
+MIT license. See the LICENSE file.
+
+==============================================================================
+7. Contributing                                  *weaselwords-contributing*
+
+Bug reports, word list additions and new languages are welcome:
+https://github.com/mo42/vim-weaselwords
+
+==============================================================================
+8. Changelog                                        *weaselwords-changelog*
+
+v2.0.0
+    * Commands :WeaselWords, :WeaselWordsOff, :WeaselWordsToggle and
+      :WeaselWordsRemove; language defaults to 'spelllang'.
+    * Entries match at word starts only ("tiny" no longer matches
+      "destiny") and are literal text; a trailing space now also works at
+      the end of a line and before punctuation.
+    * Phrases match across line breaks and typographic apostrophes.
+    * Highlighting is per buffer and follows it into other windows.
+    * Highlight groups WeaselWord and WeaselPassive can be customized.
+    * Personal word lists on 'runtimepath', with "!" to remove entries.
+    * g:weaselwords_filetypes, g:weaselwords_passive,
+      g:weaselwords_priority.
+    * Passive voice: no matches inside words, umlauts in German.
+    * Word lists moved to weaselwords/, sorted and deduplicated.
 v1.2.2
     * Updated weasel words and documentation for Lua
+v1.2.1
+    * Refined passive support and words lists
+v1.2.0
+    * Passive support for English and extended word lists
+v1.1.0
+    * Extended word lists and renaming of plugin
+v1.0.0
+    * Word list and readme refinements
+v0.0.2
+    * Switch languages while vim is running
+v0.0.1
+    * Initial release
 
 ==============================================================================
+ vim:tw=78:ts=8:noet:ft=help:norl:

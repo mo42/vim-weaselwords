@@ -1,18 +1,3 @@
- am 
- are 
- big
- is 
- last 
- low 
- many
- prove
- still 
- thing
- upon
- vast
- very
- was 
- were 
 24/7
 a bit
 a lot
@@ -29,8 +14,10 @@ almost
 along the lines of
 already
 also
+am 
 amazingly
 anyway
+are 
 arguably
 as a matter of fact
 as much as
@@ -46,6 +33,7 @@ best
 better
 better half
 better safe than sorry
+big
 boggles the mind
 both
 bottom line
@@ -120,13 +108,13 @@ in a way
 in fact
 in light of the fact that
 in order to
-in order to
 in particular
 in terms of
 incredibly
 initial
 interestingly
 into
+is 
 is able
 is often said
 is said
@@ -136,11 +124,14 @@ it's not rocket science
 kind of
 large
 largely
+last 
 literally
 little
+low 
 low-hanging fruit
 major
 make decisions about
+many
 maybe
 mind-boggling
 minor
@@ -163,7 +154,6 @@ often
 on the occasion of
 on two separate occasions
 ongoing
-ongoing
 only
 particularly
 people say
@@ -175,10 +165,10 @@ pretty good
 pretty much
 prioritise
 prioritize
-prioritize
 problematic
 productionize
 productionizing
+prove
 pure
 quick
 quite
@@ -209,6 +199,7 @@ sort of like
 specific
 specifically
 stands to reason
+still 
 strong
 stuff like
 substantially
@@ -224,6 +215,7 @@ the fact is
 the fact of the matter
 the fact that
 the majority of
+thing
 thinking outside the box
 tiny
 to some extent
@@ -234,12 +226,17 @@ truly
 two times
 typically
 understood that
+upon
 usually
 valuable
 value-added
 various
+vast
+very
 virtually
+was 
 weekly basis
+were 
 widespread
 will likely be
 with all due respect

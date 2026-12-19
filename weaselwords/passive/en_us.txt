@@ -22,3 +22,5 @@ taken
 thought
 told
 won
+\k+ed
+\k+en

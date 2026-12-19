@@ -1,0 +1,15 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.vim]
+indent_style = space
+indent_size = 2
+
+# A trailing space in a word list marks a whole-word entry. Keep it.
+[weaselwords/**.txt]
+trim_trailing_whitespace = false

@@ -1,10 +1,3 @@
- eben 
- gerade 
- groß
- klein
- mach
- mal 
- schließlich 
 Art und Weise
 Freundeskreis
 aber 
@@ -47,8 +40,8 @@ dennoch
 doch 
 durchaus 
 durchaus möglich
+eben 
 eher
-eher 
 eigentlich
 eindeutig
 einfach 
@@ -74,6 +67,7 @@ ganz
 ganzheitlich
 gar 
 genau 
+gerade 
 gewiss
 gewissem maße
 gewisser Hinsicht
@@ -84,6 +78,7 @@ gewisser Weise stimmt
 gewisser weise
 gewissermaßen
 gleichsam
+groß
 grundsätzlich
 gut und richtig
 halt 
@@ -111,6 +106,7 @@ jedenfalls
 jedoch 
 keinesfalls
 klar
+klein
 komplex
 konkret 
 kurz gesagt
@@ -119,6 +115,8 @@ letztendlich
 letztere 
 letztlich 
 liegt am Herz
+mach
+mal 
 massiv
 maßgeschneidert
 mehr oder weniger
@@ -128,13 +126,11 @@ mäßig
 möglicherweise
 nachhaltig
 natürlich
-natürlich 
 normalerweise 
 nun 
 nämlich 
 obwohl 
 offenbar
-offenbar 
 passgenau
 praktisch
 prinzipiell
@@ -146,6 +142,7 @@ quasi
 rahmenbedingung
 rund um
 scheinbar
+schließlich 
 schon 
 sehr
 selbstverständlich 
@@ -182,7 +179,6 @@ wie gewohnt
 wirklich
 wobei 
 wohl
-wohl 
 zeitnah
 zielorientiert
 ziemlich

@@ -1,8 +1,9 @@
 repos:
   - repo: local
     hooks:
-      - id: check-duplicate-lines
-        name: Check for duplicate lines
-        entry: sh scripts/check_duplicates.sh
-        language: system
-        files: \.txt$
+      - id: normalize-wordlists
+        name: Sort word lists and remove duplicates
+        entry: scripts/normalize_wordlists.sh
+        language: script
+        files: ^weaselwords/[^/]+\.txt$
+        pass_filenames: false
